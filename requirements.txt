@@ -1,0 +1,6 @@
+
+requests
+Pillow
+beautifulsoup4
+playwright
+python-pptx

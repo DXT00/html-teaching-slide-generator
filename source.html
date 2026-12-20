@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>基本电路元器件介绍</title>
+<style>
+:root{--blue:#2376bd;--light:#eaf4fc;--ink:#203044;--muted:#637487;--line:#d9e4ee}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;font-family:"Microsoft YaHei",Arial,sans-serif;background:#edf2f7;color:var(--ink)}
+body{overflow:hidden}
+#app{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+#stage{width:min(calc(100vw - 24px),calc((100dvh - 92px)*16/9));aspect-ratio:16/9;background:#fff;position:relative;overflow:hidden;box-shadow:0 8px 32px #17324d22;border-radius:10px}
+.slide{display:none;position:absolute;inset:0;padding:4.3% 5%;overflow:auto;background:#fff}
+.slide.active{display:block}
+h1{font-size:clamp(26px,3vw,48px);color:#145b98;margin:0 0 20px}
+h2{font-size:clamp(21px,2.15vw,32px);color:var(--blue);border-bottom:3px solid #d8eafa;padding-bottom:10px;margin:0 0 18px}
+h3{font-size:clamp(16px,1.45vw,22px);color:#245d8d;margin:15px 0 8px}
+p,li{font-size:clamp(13px,1.15vw,18px);line-height:1.65}
+ul,ol{padding-left:1.4em}
+.lead{font-size:clamp(17px,1.55vw,24px);line-height:1.7;color:#40556a}
+.tag{display:inline-block;background:#e8f3fc;color:#1766a6;padding:5px 12px;border-radius:20px;margin:4px;font-size:14px}
+.callout{background:#eef7ff;border-left:5px solid #3991d3;padding:12px 16px;margin:12px 0;border-radius:5px}
+.warn{background:#fff7e8;border-left:5px solid #e7a23b;padding:12px 16px;margin:12px 0;border-radius:5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.panel{border:1px solid var(--line);border-radius:9px;padding:12px;background:#fbfdff;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.photo-card{border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;background:#fff}
+.photo-card img{width:100%;height:clamp(90px,12vw,175px);object-fit:contain;background:#f3f6f9;border-radius:5px;cursor:zoom-in}
+.photo-card strong{display:block;font-size:clamp(12px,1vw,15px);margin:7px 2px 3px}
+.photo-card small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+.image-url-fallback{border:1px dashed #c68a36;background:#fff9ef;padding:12px;border-radius:7px;min-height:100px;display:flex;flex-direction:column;justify-content:center;gap:8px;overflow-wrap:anywhere;font-size:13px}
+.image-url-fallback a{color:#145b98;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:clamp(12px,1vw,16px);margin:12px 0}
+th,td{border:1px solid #cbd9e5;padding:9px;text-align:left;vertical-align:top}
+th{background:#eaf4fc;color:#174f7c}
+.formula{font-family:Cambria,serif;font-size:clamp(20px,2vw,30px);text-align:center;background:#f3f8fc;padding:12px;border-radius:8px;margin:10px 0}
+.cover{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(120deg,#fff 60%,#eaf5ff)}
+.cover h1{font-size:clamp(34px,4.3vw,64px);max-width:85%;line-height:1.25}
+.cover .lead{max-width:78%}
+#toolbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px}
+button{border:0;background:#176eae;color:white;padding:10px 16px;border-radius:7px;font-size:14px;cursor:pointer;min-height:42px}
+button.secondary{background:#60788e}
+button:disabled{opacity:.4}
+#counter{font-weight:bold;min-width:80px;text-align:center}
+#progress{height:4px;background:#dce7f0;width:min(calc(100vw - 30px),1000px);border-radius:4px}
+#bar{height:4px;background:#2785c7;width:0;border-radius:4px}
+#toc{display:none;position:fixed;z-index:20;inset:0;background:#0008}
+#toc.open{display:block}
+#tocbox{background:#fff;width:min(360px,85vw);height:100%;padding:18px;overflow:auto}
+#tocbox button{display:block;width:100%;text-align:left;margin:5px 0;background:#edf5fc;color:#174f7c}
+#lightbox{display:none;position:fixed;z-index:30;inset:0;background:#071421ed;align-items:center;justify-content:center;padding:4vw}
+#lightbox.open{display:flex}
+#lightbox img{max-width:95%;max-height:88%;object-fit:contain}
+#lightbox button{position:absolute;right:20px;top:20px}
+#rotate{display:none;color:#fff;background:#31516b;padding:8px 14px;border-radius:8px;font-size:13px}
+.quiz-option{display:block;width:100%;text-align:left;background:#edf5fc;color:#203044;margin:8px 0;border:2px solid transparent}
+.quiz-option.selected{border-color:#2376bd;background:#e2f1ff}
+#quizResult{font-weight:bold;margin-top:12px}
+@media(max-width:700px){
+ #app{padding:5px}
+ #stage{width:min(calc(100vw - 12px),calc((100dvh - 120px)*16/9));border-radius:5px}
+ .slide{padding:4% 4.5%}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .cols,.cols3{grid-template-columns:1fr}
+ .photo-card{padding:5px}
+ .photo-card img{height:90px}
+ th,td{padding:5px}
+ #toolbar{gap:5px;padding:5px}
+ button{padding:8px 10px;font-size:12px}
+}
+@media(orientation:portrait) and (max-width:700px){#rotate{display:block}}
+@media print{
+ @page{size:13.333in 7.5in;margin:0}
+ html,body,#app{height:auto;width:auto;background:#fff;display:block;overflow:visible;padding:0}
+ #stage{width:13.333in;height:7.5in;aspect-ratio:16/9;box-shadow:none;border-radius:0;overflow:visible}
+ .slide{display:block!important;position:relative;width:13.333in;height:7.5in;page-break-after:always;break-after:page;overflow:hidden}
+ #toolbar,#progress,#toc,#lightbox,#rotate{display:none!important}
+ .photo-card img{height:1.5in}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="rotate">建议将手机横屏观看；竖屏仍可使用。</div>
+ <main id="stage">
+
+<section class="slide cover active">
+ <span class="tag">中职机电 · 电子技术基础</span>
+ <h1>基本电路元器件介绍</h1>
+ <p class="lead">认识实物、理解作用、掌握原理、学会看电路</p>
+ <p>学习重点：电阻、电容、电感、二极管、三极管，以及开关、继电器、变压器、保险丝和集成电路。</p>
+</section>
+
+<section class="slide">
+ <h2>本课学习目标：先回答三个问题</h2>
+ <div class="cols3">
+  <div class="panel"><h3>① 它叫什么？</h3><p>认识元器件名称、外形、封装、端子和引脚。</p></div>
+  <div class="panel"><h3>② 它有什么作用？</h3><p>理解它在电路中负责限流、储能、整流、放大、控制或保护。</p></div>
+  <div class="panel"><h3>③ 它怎么工作？</h3><p>理解基本工作原理，知道它在实际电路中的应用。</p></div>
+ </div>
+ <h3>把电路想象成一个小型工作系统</h3>
+ <ul>
+  <li>电阻：控制电流、分配电压。</li><li>电容：储存和释放电能。</li>
+  <li>电感：储存磁场能量，阻碍电流变化。</li><li>二极管：控制电流方向。</li>
+  <li>三极管：放大信号或控制电流。</li><li>开关：控制电路通断。</li>
+ </ul>
+</section>
+
+<section class="slide">
+ <h2>一、电阻：限制电流、分配电压</h2>
+ <div class="cols">
+  <div>
+   <p>电阻是电子电路中最常见的元器件之一。可以把它理解为水管中的阻力装置：在相同压力条件下，阻力越大，通过的水量通常越小。</p>
+   <h3>基本参数</h3>
+   <ul><li>单位：欧姆（Ω）。</li><li>常用单位：kΩ、MΩ。</li><li>主要参数：阻值、额定功率、误差。</li></ul>
+  </div>
+  <div class="photo-card">
+   <img data-image-id="IMG001" alt="电阻实物照片">
+   <strong>电阻实物</strong><small>观察电阻外形、色环和引脚。</small>
+  </div>
+ </div>
+ <h3>工作原理：欧姆定律</h3>
+ <div class="formula">I = U / R</div>
+ <p>I：电流（A）；U：电压（V）；R：电阻（Ω）。例如：100Ω电阻接在10V电源上，I=10/100=0.1A。</p>
+ <div class="callout">同一电压下，电阻越大，电流越小。实际选型还要考虑额定功率和温升。</div>
+</section>
+
+<section class="slide">
+ <h2>电阻的常见类型</h2>
+ <div class="cards">
+  <div class="photo-card"><img data-image-id="IMG002" alt="固定电阻类型"><strong>固定电阻</strong><small>阻值基本固定，用于限流、分压。</small></div>
+  <div class="photo-card"><img data-image-id="IMG003" alt="电位器实物"><strong>电位器</strong><small>可调节阻值，常用于调节电压或控制量。</small></div>
+  <div class="photo-card"><img data-image-id="IMG004" alt="光敏电阻实物"><strong>光敏电阻</strong><small>阻值随光照变化，可用于光照检测。</small></div>
+  <div class="photo-card"><img data-image-id="IMG005" alt="热敏电阻实物"><strong>热敏电阻</strong><small>阻值随温度变化，可用于温度检测或补偿。</small></div>
+ </div>
+ <h3>生活和工业中的应用</h3>
+ <ul><li>LED灯限流，避免电流过大。</li><li>电源电路分压，获得所需电压。</li><li>传感器信号检测。</li><li>电子设备电流控制。</li></ul>
+</section>
+
+<section class="slide">
+ <h2>二、电容：储存和释放电能</h2>
+ <div class="cols">
+  <div>
+   <p>电容可以理解成一个小型储能容器。电压变化时，电容能够充电或放电。</p>
+   <h3>基本参数</h3>
+   <ul><li>单位：法拉（F）。</li><li>常用单位：μF、nF、pF。</li><li>主要参数：容量、耐压值、误差。</li></ul>
+   <div class="formula">Q = C × U</div>
+   <p>Q为电荷量，C为电容量，U为电容两端电压。</p>
+  </div>
+  <div class="photo-card"><img data-image-id="IMG006" alt="电容器实物"><strong>电容器实物</strong><small>观察不同外形、封装和标识。</small></div>
+ </div>
+ <h3>基本结构与充电过程</h3>
+ <div class="photo-card"><img data-image-id="IMG007" alt="电容器内部结构或测试图"><strong>电容结构/测试参考图</strong><small>电容由两个导体极板和中间的绝缘介质组成。</small></div>
+ <ol><li>接入直流电源后开始充电。</li><li>两个极板分别积累电荷。</li><li>电容两端电压逐渐升高。</li><li>理想电容达到直流稳态后，不再有持续电流通过。</li></ol>
+</section>
+
+<section class="slide">
+ <h2>电容的常见类型与应用</h2>
+ <div class="cards">
+  <div class="photo-card"><img data-image-id="IMG008" alt="电解电容"><strong>电解电容</strong><small>通常有正负极，常用于电源滤波。</small></div>
+  <div class="photo-card"><img data-image-id="IMG009" alt="陶瓷电容"><strong>陶瓷电容</strong><small>常用于高频旁路和滤波。</small></div>
+  <div class="photo-card"><img data-image-id="IMG010" alt="薄膜电容"><strong>薄膜电容</strong><small>常用于信号处理和交流电路。</small></div>
+  <div class="photo-card"><img data-image-id="IMG011" alt="钽电容"><strong>钽电容</strong><small>常用于电子设备电源管理。</small></div>
+ </div>
+ <h3>生活中的应用</h3>
+ <ul><li>手机充电器和开关电源的滤波。</li><li>稳压电路中的辅助储能。</li><li>音频电路耦合。</li><li>电机启动和运行电路中使用适合交流用途的电容。</li></ul>
+ <div class="warn">电解电容通常有极性，接反可能损坏；选型时必须注意耐压、极性和使用环境。</div>
+</section>
+
+<section class="slide">
+ <h2>三、电感：储存磁场能量</h2>
+ <div class="cols">
+  <div>
+   <p>电感通常由线圈构成。电流通过线圈时会产生磁场；电流变化时，磁场也随之变化。</p>
+   <h3>基本参数</h3>
+   <ul><li>单位：亨利（H）。</li><li>常用单位：mH、μH。</li><li>主要参数：电感量、额定电流、直流电阻。</li></ul>
+   <div class="formula">u = L × di/dt</div>
+   <p>采用被动符号约定时，电感电压与电流变化率有关。电感会反抗电流的变化。</p>
+  </div>
+  <div class="photo-card"><img data-image-id="IMG012" alt="电感器实物"><strong>电感实物</strong><small>观察线圈、磁芯和封装。</small></div>
+ </div>
+ <div class="photo-card"><img data-image-id="IMG013" alt="线圈磁场示意或磁力线图片"><strong>线圈周围的磁场</strong><small>电流通过线圈后形成磁场。</small></div>
+</section>
+
+<section class="slide">
+ <h2>电感的常见类型与应用</h2>
+ <div class="cards">
+  <div class="photo-card"><img data-image-id="IMG014" alt="空心电感"><strong>空心电感</strong><small>没有磁芯，常用于特定高频电路。</small></div>
+  <div class="photo-card"><img data-image-id="IMG015" alt="磁芯电感"><strong>磁芯电感</strong><small>利用磁芯增强磁场耦合。</small></div>
+  <div class="photo-card"><img data-image-id="IMG016" alt="环形电感"><strong>环形电感</strong><small>常见于滤波和电源电路。</small></div>
+  <div class="photo-card"><img data-image-id="IMG017" alt="贴片电感"><strong>贴片电感</strong><small>用于小型化电子设备。</small></div>
+ </div>
+ <h3>典型应用</h3>
+ <ul><li>开关电源的储能和能量传递。</li><li>手机充电器中的滤波。</li><li>电磁滤波器。</li><li>电机和变压器相关电路。</li></ul>
+ <div class="callout">电容主要与电场储能有关；电感主要与磁场储能有关。两者常组合成滤波和谐振电路。</div>
+</section>
+
+<section class="slide">
+ <h2>四、二极管：单向导电</h2>
+ <div class="cols">
+  <div>
+   <p>二极管可以理解为电路中的单向阀门：在规定方向达到导通条件时允许电流通过，反向时通常只存在很小的漏电流。</p>
+   <h3>基本结构</h3>
+   <ul><li>由PN结构成。</li><li>阳极：A。</li><li>阴极：K。</li></ul>
+   <h3>工作特点</h3>
+   <ul><li>正向偏置：达到导通条件后，电流可以通过。</li><li>反向偏置：通常只有很小的漏电流。</li><li>反向击穿：超过允许条件可能损坏；稳压二极管等特殊器件按设计工作。</li></ul>
+  </div>
+  <div>
+   <div class="photo-card"><img data-image-id="IMG018" alt="二极管实物"><strong>二极管实物</strong><small>注意器件外壳上的阴极标记。</small></div>
+   <div class="photo-card"><img data-image-id="IMG019" alt="PN结结构参考图"><strong>PN结结构</strong><small>理解P区、N区和结区。</small></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide">
+ <h2>二极管的常见类型</h2>
+ <div class="cards">
+  <div class="photo-card"><img data-image-id="IMG020" alt="整流二极管"><strong>整流二极管</strong><small>用于交流整流，例如常见整流器件。</small></div>
+  <div class="photo-card"><img data-image-id="IMG021" alt="稳压二极管"><strong>稳压二极管</strong><small>利用规定条件下的反向击穿特性稳压。</small></div>
+  <div class="photo-card"><img data-image-id="IMG022" alt="发光二极管LED"><strong>发光二极管（LED）</strong><small>正向导通时可发光。</small></div>
+  <div class="photo-card"><img data-image-id="IMG023" alt="肖特基二极管"><strong>肖特基二极管</strong><small>具有较低正向压降等特点。</small></div>
+ </div>
+ <div class="callout">二极管不仅要看型号，还要关注最大反向电压、正向电流、功耗和散热条件。</div>
+</section>
+
+<section class="slide">
+ <h2>典型应用：整流电路</h2>
+ <div class="photo-card"><img data-image-id="IMG024" alt="桥式整流电路原理图"><strong>桥式整流电路</strong><small>观察整流桥中二极管的连接方式及电流路径。</small></div>
+ <p>交流电经过整流桥后，输出方向不变的脉动直流电。再经过滤波、稳压等处理，可以得到更平稳的直流电。</p>
+ <ol><li>交流电输入整流桥。</li><li>交流电正、负半周分别由不同的二极管组合导通。</li><li>负载电流方向保持一致。</li><li>输出得到脉动直流电。</li><li>后续滤波和稳压电路进一步改善输出。</li></ol>
+</section>
+
+<section class="slide">
+ <h2>五、三极管：放大信号、控制电流</h2>
+ <div class="cols">
+  <div>
+   <p>三极管可以理解为一个由小信号控制较大电流的电子控制器件。这里先学习双极型三极管（BJT）。</p>
+   <h3>三个电极</h3>
+   <ul><li>B：基极。</li><li>C：集电极。</li><li>E：发射极。</li></ul>
+   <h3>NPN三极管的基本理解</h3>
+   <ul><li>基极：控制端。</li><li>集电极：主要电流输入端（常见共射电路中）。</li><li>发射极：主要电流输出端（常见共射电路中）。</li></ul>
+  </div>
+  <div>
+   <div class="photo-card"><img data-image-id="IMG025" alt="三极管实物或封装"><strong>三极管实物</strong><small>观察不同封装形式。</small></div>
+   <div class="photo-card"><img data-image-id="IMG026" alt="三极管引脚识别"><strong>引脚识别参考</strong><small>不同型号引脚排列可能不同，不能只凭外观判断。</small></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide">
+ <h2>三极管的两种典型用途</h2>
+ <div class="cols">
+  <div class="photo-card"><img data-image-id="IMG027" alt="BJT放大电路"><strong>放大作用</strong><small>在合适偏置和工作区内，用较小的输入信号变化控制较大的输出信号变化。</small></div>
+  <div class="photo-card"><img data-image-id="IMG028" alt="NPN三极管开关电路"><strong>开关作用</strong><small>利用截止和饱和等状态控制负载电路通断。</small></div>
+ </div>
+ <h3>常见类型</h3>
+ <ul><li>NPN型三极管。</li><li>PNP型三极管。</li><li>功率三极管。</li><li>达林顿三极管。</li><li>MOSFET（金属氧化物半导体场效应晶体管）也是重要的晶体管类型，广泛用于开关电源、电机驱动和数字电路。</li></ul>
+ <div class="warn">三极管引脚排列、最大电压、电流和功耗因型号而异，实际使用应查阅数据手册。</div>
+</section>
+
+<section class="slide">
+ <h2>六、开关：接通或断开电路</h2>
+ <p>开关相当于电路中的控制门，决定电流通路是否接通。</p>
+ <div class="cols">
+  <div class="photo-card"><img data-image-id="IMG029" alt="开关元器件集合"><strong>常见开关元件</strong><small>观察按钮、拨动开关等外形。</small></div>
+  <div class="photo-card"><img data-image-id="IMG030" alt="开关断开状态"><strong>断开状态</strong><small>电路通路被切断，负载通常停止工作。</small></div>
+ </div>
+ <div class="photo-card"><img data-image-id="IMG031" alt="电路开关符号"><strong>电路符号参考</strong><small>在电路图中识别开关的状态和连接方式。</small></div>
+ <h3>常见类型</h3>
+ <ul><li>按钮开关：按下时控制电路。</li><li>拨动开关：通过拨动改变状态。</li><li>自锁开关：操作后保持状态，直到再次操作。</li><li>DIP开关：常用于电子设备参数设置。</li></ul>
+ <p>应用：电灯控制、设备启停、控制面板和电子产品功能切换。</p>
+</section>
+
+<section class="slide">
+ <h2>七、继电器：电磁控制触点</h2>
+ <div class="cols">
+  <div>
+   <p>继电器是利用电磁作用控制触点，实现电路切换的器件，可以理解为由电信号控制的自动开关。</p>
+   <h3>基本组成</h3>
+   <ul><li>线圈。</li><li>铁芯。</li><li>衔铁。</li><li>常开触点（NO）。</li><li>常闭触点（NC）。</li></ul>
+  </div>
+  <div class="photo-card"><img data-image-id="IMG032" alt="继电器实物"><strong>继电器实物</strong><small>观察线圈端子和触点端子。</small></div>
+ </div>
+ <div class="photo-card"><img data-image-id="IMG033" alt="继电器内部结构"><strong>继电器内部结构</strong><small>识别线圈、铁芯、衔铁、弹簧和触点。</small></div>
+ <h3>工作过程</h3>
+ <ol><li>线圈未通电，触点保持原状态。</li><li>线圈通电，产生磁场。</li><li>磁场吸引衔铁运动。</li><li>常开、常闭触点状态发生改变。</li><li>线圈断电后，通常在弹簧作用下恢复。</li></ol>
+ <p>应用：自动控制系统、电机控制、家用电器和工业控制柜。</p>
+</section>
+
+<section class="slide">
+ <h2>八、变压器：改变交流电压</h2>
+ <div class="cols">
+  <div>
+   <p>变压器利用电磁感应实现交流电压变换，也常用于电气隔离。</p>
+   <h3>基本结构</h3>
+   <ul><li>初级绕组。</li><li>次级绕组。</li><li>铁芯。</li></ul>
+   <h3>工作原理</h3>
+   <p>初级绕组接入交流电后产生变化磁场，磁场通过铁芯耦合到次级绕组，在次级绕组中产生感应电压。</p>
+  </div>
+  <div>
+   <div class="photo-card"><img data-image-id="IMG034" alt="变压器实物类型"><strong>变压器实物</strong><small>观察不同结构和用途。</small></div>
+   <div class="photo-card"><img data-image-id="IMG035" alt="变压器结构和原理"><strong>变压器结构参考</strong><small>识别初级、次级绕组和铁芯。</small></div>
+  </div>
+ </div>
+ <div class="formula">U₁ / U₂ = N₁ / N₂（理想变压器）</div>
+ <p>U₁、U₂分别为初级和次级电压；N₁、N₂分别为初级和次级匝数。</p>
+ <p>应用：电源适配器、电力输配电、隔离电源和工业控制电源。</p>
+</section>
+
+<section class="slide">
+ <h2>九、保险丝：过电流保护</h2>
+ <div class="cols">
+  <div>
+   <p>保险丝利用电流热效应工作。当电流过大并持续一定时间，熔体温度升高，达到熔断条件后断开电路。</p>
+   <h3>主要作用</h3>
+   <ul><li>电源输入保护。</li><li>家用电器保护。</li><li>汽车电路保护。</li><li>工业控制设备保护。</li></ul>
+  </div>
+  <div class="photo-card"><img data-image-id="IMG036" alt="保险丝实物和类型"><strong>保险丝实物</strong><small>观察额定电流、额定电压和外形规格。</small></div>
+ </div>
+ <div class="warn"><strong>安全提醒：</strong>保险丝必须根据电路要求选择，不能随意加大额定值，也不能用导线代替保险丝。保险丝熔断后，应先查明原因。</div>
+</section>
+
+<section class="slide">
+ <h2>十、集成电路（IC）：把复杂电路集成起来</h2>
+ <div class="cols">
+  <div>
+   <p>集成电路是把大量晶体管、电阻、电容等电路结构集成在一块半导体芯片上，实现特定功能的器件。</p>
+   <h3>常见类型</h3>
+   <ul><li>555定时器：定时、振荡、脉冲产生。</li><li>运算放大器：信号放大和处理。</li><li>微控制器：执行程序，实现控制。</li><li>稳压芯片：提供相对稳定的电压。</li></ul>
+  </div>
+  <div class="photo-card"><img data-image-id="IMG037" alt="集成电路实物"><strong>集成电路实物</strong><small>观察芯片封装和引脚。</small></div>
+ </div>
+ <div class="cards">
+  <div class="photo-card"><img data-image-id="IMG038" alt="555定时器芯片"><strong>555定时器</strong><small>定时、振荡和脉冲。</small></div>
+  <div class="photo-card"><img data-image-id="IMG039" alt="LM358运算放大器"><strong>运算放大器</strong><small>信号放大与处理。</small></div>
+  <div class="photo-card"><img data-image-id="IMG040" alt="微控制器和开发板"><strong>微控制器</strong><small>程序控制与数据处理。</small></div>
+  <div class="photo-card"><img data-image-id="IMG041" alt="7805稳压芯片"><strong>稳压芯片</strong><small>输出规定范围内的稳定电压。</small></div>
+ </div>
+ <p>应用：手机、电脑、电视、PLC、工业控制器和智能家电。</p>
+</section>
+
+<section class="slide">
+ <h2>十一、常见元器件对比总结</h2>
+ <table>
+  <thead><tr><th>元器件</th><th>核心作用</th><th>关键词</th></tr></thead>
+  <tbody>
+   <tr><td>电阻</td><td>限制电流、分配电压</td><td>阻碍</td></tr>
+   <tr><td>电容</td><td>储存和释放电能</td><td>充放电</td></tr>
+   <tr><td>电感</td><td>储存磁场能量</td><td>磁场</td></tr>
+   <tr><td>二极管</td><td>单向导电</td><td>整流</td></tr>
+   <tr><td>三极管</td><td>放大、开关控制</td><td>控制</td></tr>
+   <tr><td>开关</td><td>接通、断开电路</td><td>通断</td></tr>
+   <tr><td>继电器</td><td>电磁控制触点</td><td>自动开关</td></tr>
+   <tr><td>变压器</td><td>改变交流电压</td><td>电磁感应</td></tr>
+   <tr><td>保险丝</td><td>过电流保护</td><td>熔断</td></tr>
+   <tr><td>集成电路</td><td>实现复杂电子功能</td><td>集成</td></tr>
+  </tbody>
+ </table>
+</section>
+
+<section class="slide">
+ <h2>十二、认识实物，也要认识电路符号</h2>
+ <div class="photo-card"><img data-image-id="IMG042" alt="常见电子元器件电路符号总览"><strong>常见电子元器件符号参考图</strong><small>对照实物和电路图符号，建立“实物—符号—功能”的联系。</small></div>
+ <h3>建议学习顺序</h3>
+ <ol><li>看实物：知道元器件长什么样。</li><li>认符号：知道它在电路图中怎么表示。</li><li>记作用：知道它在电路中负责什么工作。</li><li>学原理：理解它为什么能够实现这些功能。</li><li>看电路：知道多个元器件如何组合工作。</li></ol>
+ <p>参考阅读：<a href="https://components101.com/articles/electronics-components-and-their-symbols" target="_blank" rel="noopener">Components101：电子元器件及其符号</a>（网页资料，不计入42张图片）。</p>
+</section>
+
+<section class="slide">
+ <h2>十三、课堂练习：元器件基础知识测试</h2>
+ <p>共5题。选择答案后点击“提交答案”。</p>
+ <div id="quiz">
+  <div class="panel" data-q="0"><h3>1. 哪个元器件主要用于限制电流？</h3>
+   <button class="quiz-option" data-v="0">A. 电容</button><button class="quiz-option" data-v="1">B. 电阻</button><button class="quiz-option" data-v="2">C. 电感</button></div>
+  <div class="panel" data-q="1"><h3>2. 哪个元器件具有单向导电特性？</h3>
+   <button class="quiz-option" data-v="0">A. 二极管</button><button class="quiz-option" data-v="1">B. 电感</button><button class="quiz-option" data-v="2">C. 变压器</button></div>
+  <div class="panel" data-q="2"><h3>3. 哪个元器件主要利用电磁感应改变交流电压？</h3>
+   <button class="quiz-option" data-v="0">A. 三极管</button><button class="quiz-option" data-v="1">B. 电阻</button><button class="quiz-option" data-v="2">C. 变压器</button></div>
+  <div class="panel" data-q="3"><h3>4. 哪个元器件能够利用小信号控制较大的电流？</h3>
+   <button class="quiz-option" data-v="0">A. 三极管</button><button class="quiz-option" data-v="1">B. 保险丝</button><button class="quiz-option" data-v="2">C. 电容</button></div>
+  <div class="panel" data-q="4"><h3>5. 电路发生过电流时，主要起保护作用的是哪个元器件？</h3>
+   <button class="quiz-option" data-v="0">A. 电感</button><button class="quiz-option" data-v="1">B. 保险丝</button><button class="quiz-option" data-v="2">C. 电位器</button></div>
+  <button id="submitQuiz">提交答案</button><button class="secondary" id="resetQuiz">重新作答</button>
+  <div id="quizResult"></div>
+ </div>
+</section>
+
+<section class="slide">
+ <h2>课程总结与安全提醒</h2>
+ <h3>本课需要掌握</h3>
+ <ul><li>电阻：限流、分压；会看阻值和额定功率。</li><li>电容：充放电、滤波；注意容量、耐压和极性。</li><li>电感：磁场储能；理解它对电流变化的反抗作用。</li><li>二极管：单向导电；掌握整流、稳压和发光等类型。</li><li>三极管：信号放大和开关控制；识别B、C、E三个电极。</li><li>其他器件：认识开关、继电器、变压器、保险丝和集成电路的作用。</li></ul>
+ <div class="warn"><strong>实验安全：</strong>初学阶段使用低压教学实验板。不要直接在市电电路上进行初学实验；操作前确认电源已断开，按器件规格和教师指导进行。</div>
+ <div class="callout">教学建议：先重点掌握电阻、电容、电感、二极管和三极管这五种基础元器件，再逐步学习继电器、变压器和集成电路。</div>
+</section>
+
+ </main>
+ <div id="toolbar">
+  <button class="secondary" id="tocBtn">目录</button>
+  <button id="firstBtn">首页</button><button id="prevBtn">上一页</button>
+  <span id="counter">1 / 21</span>
+  <button id="nextBtn">下一页</button><button id="lastBtn">末页</button>
+  <button class="secondary" id="fullBtn">全屏</button>
+  <button class="secondary" id="printBtn">打印PDF</button>
+ </div>
+ <div id="progress"><div id="bar"></div></div>
+</div>
+<div id="toc"><div id="tocbox"><h2>课件目录</h2><div id="tocItems"></div><button id="closeToc">关闭目录</button></div></div>
+<div id="lightbox"><button id="closeLight">关闭</button><img id="lightImg" alt="图片放大查看"></div>
+
+<script>
+const slides=[...document.querySelectorAll(".slide")];
+let page=0;
+const titles=["封面","本课学习目标","一、电阻","电阻的常见类型","二、电容","电容的常见类型","三、电感","电感的常见类型","四、二极管","二极管的常见类型","桥式整流","五、三极管","三极管的典型用途","六、开关","七、继电器","八、变压器","九、保险丝","十、集成电路","元器件对比总结","认识实物与电路符号","课堂练习","课程总结"];
+const counter=document.getElementById("counter"),bar=document.getElementById("bar");
+function show(n){page=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle("active",i===page));counter.textContent=(page+1)+" / "+slides.length;bar.style.width=((page+1)/slides.length*100)+"%";document.getElementById("prevBtn").disabled=page===0;document.getElementById("nextBtn").disabled=page===slides.length-1}
+document.getElementById("prevBtn").onclick=()=>show(page-1);
+document.getElementById("nextBtn").onclick=()=>show(page+1);
+document.getElementById("firstBtn").onclick=()=>show(0);
+document.getElementById("lastBtn").onclick=()=>show(slides.length-1);
+document.getElementById("printBtn").onclick=()=>window.print();
+document.getElementById("fullBtn").onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){alert("当前浏览器不支持全屏或未允许全屏，请使用浏览器菜单操作。")}};
+document.getElementById("tocBtn").onclick=()=>document.getElementById("toc").classList.add("open");
+document.getElementById("closeToc").onclick=()=>document.getElementById("toc").classList.remove("open");
+document.getElementById("toc").onclick=e=>{if(e.target.id==="toc")e.currentTarget.classList.remove("open")};
+titles.forEach((t,i)=>{let b=document.createElement("button");b.textContent=(i+1)+". "+t;b.onclick=()=>{show(i);document.getElementById("toc").classList.remove("open")};document.getElementById("tocItems").appendChild(b)});
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="PageDown")show(page+1);if(e.key==="ArrowLeft"||e.key==="PageUp")show(page-1);if(e.key==="Home")show(0);if(e.key==="End")show(slides.length-1);if(e.key==="Escape"){document.getElementById("toc").classList.remove("open");document.getElementById("lightbox").classList.remove("open")}});
+let touchX=0,touchY=0;
+document.getElementById("stage").addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
+document.getElementById("stage").addEventListener("touchend",e=>{if(document.getElementById("lightbox").classList.contains("open"))return;let dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.3)show(page+(dx<0?1:-1))},{passive:true});
+document.querySelectorAll(".photo-card img").forEach(img=>img.addEventListener("click",()=>{if(!img.src||img.src.startsWith("data:")){if(img.dataset.imageUrl){document.getElementById("lightImg").src=img.dataset.imageUrl;document.getElementById("lightbox").classList.add("open")}return}document.getElementById("lightImg").src=img.src;document.getElementById("lightbox").classList.add("open")}));
+document.getElementById("closeLight").onclick=()=>document.getElementById("lightbox").classList.remove("open");
+document.getElementById("lightbox").onclick=e=>{if(e.target.id==="lightbox")e.currentTarget.classList.remove("open")};
+const answers=[1,0,2,0,1],chosen={};
+document.querySelectorAll(".quiz-option").forEach(btn=>btn.onclick=()=>{const q=btn.closest("[data-q]").dataset.q;chosen[q]=Number(btn.dataset.v);btn.parentElement.querySelectorAll(".quiz-option").forEach(x=>x.classList.remove("selected"));btn.classList.add("selected")});
+document.getElementById("submitQuiz").onclick=()=>{if(Object.keys(chosen).length!==5){document.getElementById("quizResult").textContent="请完成全部5道题后再提交。";return}let score=answers.filter((a,i)=>chosen[i]===a).length;document.getElementById("quizResult").textContent="答对 "+score+" / 5 题。"+(score===5?"全部正确，掌握得很好！":"建议回顾错题对应的知识点。")};
+document.getElementById("resetQuiz").onclick=()=>{Object.keys(chosen).forEach(k=>delete chosen[k]);document.querySelectorAll(".quiz-option").forEach(x=>x.classList.remove("selected"));document.getElementById("quizResult").textContent=""};
+show(0);
+</script>
+</body>
+</html>
