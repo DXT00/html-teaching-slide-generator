@@ -50,7 +50,7 @@ from PIL import Image
 # 一、目录配置
 # ============================================================
 
-BASE_DIR = Path(r"D:\TeachingSlides")
+BASE_DIR = Path(__file__).resolve().parent
 
 SOURCE_HTML = BASE_DIR / "source.html"
 IMAGES_JSON = BASE_DIR / "images.json"
