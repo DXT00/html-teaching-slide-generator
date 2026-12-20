@@ -57,6 +57,9 @@ IMAGES_JSON = BASE_DIR / "images.json"
 
 IMAGE_DIR = BASE_DIR / "images"
 OUTPUT_DIR = BASE_DIR / "output"
+URL_CACHE_FILE = IMAGE_DIR / "url_cache.json"
+URL_CACHE = {}
+FORCE_REFRESH_IMAGES = False
 
 SLIDEBEAVER_URL = "https://www.html-to-pptx.com/editor"
 
@@ -383,6 +386,75 @@ def download_content(url):
 # 六、图片检查和 Base64
 # ============================================================
 
+def load_url_cache():
+    """读取跨运行持久化的 URL -> 本地图片缓存。"""
+    global URL_CACHE
+    if not URL_CACHE_FILE.exists():
+        URL_CACHE = {}
+        return
+    try:
+        data = json.loads(URL_CACHE_FILE.read_text(encoding="utf-8"))
+        URL_CACHE = data if isinstance(data, dict) else {}
+    except Exception as exc:
+        print(f"[警告] 图片缓存索引无法读取，将重新建立：{exc}")
+        URL_CACHE = {}
+
+
+def save_url_cache():
+    write_json(URL_CACHE_FILE, URL_CACHE)
+
+
+def build_cached_result(url, record):
+    """验证缓存文件后重建与下载结果兼容的资源对象；缓存无效返回 None。"""
+    try:
+        filename = record.get("saved_as")
+        if not filename:
+            return None
+        # 只允许缓存文件位于 images 目录内，避免索引路径穿越。
+        image_path = (IMAGE_DIR / filename).resolve()
+        if image_path.parent != IMAGE_DIR.resolve() or not image_path.is_file():
+            return None
+        content = image_path.read_bytes()
+        if not content or len(content) > MAX_SIZE:
+            return None
+        sha = hashlib.sha256(content).hexdigest()
+        if sha != record.get("sha256"):
+            return None
+        img = Image.open(BytesIO(content))
+        fmt = img.format
+        if fmt not in ALLOWED_FORMATS:
+            return None
+        width, height = img.size
+        if width <= 0 or height <= 0 or width * height > MAX_PIXELS:
+            return None
+        img.verify()
+        img2 = Image.open(BytesIO(content))
+        img2.load()
+        mime = ALLOWED_FORMATS[fmt]
+        b64 = base64.b64encode(content).decode("ascii")
+        if base64.b64decode(b64) != content:
+            return None
+        return {
+            "url": url,
+            "status": "success",
+            "reason": "",
+            "content_type": record.get("content_type", ""),
+            "format": fmt,
+            "mime_type": mime,
+            "width": width,
+            "height": height,
+            "size_bytes": len(content),
+            "sha256": sha,
+            "base64_verified": True,
+            "saved_as": filename,
+            "local_path": str(image_path),
+            "data_uri": f"data:{mime};base64,{b64}",
+            "from_cache": True,
+        }
+    except Exception:
+        return None
+
+
 def fetch_image(url):
 
     result = {
@@ -402,6 +474,15 @@ def fetch_image(url):
     }
 
     try:
+
+        if not FORCE_REFRESH_IMAGES:
+            cached_record = URL_CACHE.get(url)
+            if isinstance(cached_record, dict):
+                cached_result = build_cached_result(url, cached_record)
+                if cached_result is not None:
+                    print(f"[缓存命中] {cached_result['saved_as']}（不重复下载）")
+                    return cached_result
+                print("[缓存失效] 本地图片不存在或校验失败，准备重新下载")
 
         content, content_type = download_content(url)
 
@@ -465,6 +546,20 @@ def fetch_image(url):
         result["data_uri"] = (
             f"data:{mime};base64,{b64}"
         )
+        result["from_cache"] = False
+
+        URL_CACHE[url] = {
+            "saved_as": filename,
+            "sha256": sha,
+            "format": fmt,
+            "mime_type": mime,
+            "width": width,
+            "height": height,
+            "size_bytes": len(content),
+            "content_type": content_type,
+            "cached_at": datetime.now().isoformat(timespec="seconds"),
+        }
+        save_url_cache()
 
         return result
 
@@ -870,6 +965,9 @@ def build_html():
 
     IMAGE_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    load_url_cache()
+    print(f"图片缓存索引：{URL_CACHE_FILE}")
+    print(f"已有缓存记录：{len(URL_CACHE)} 条")
 
     source = SOURCE_HTML.read_text(
         encoding="utf-8"
@@ -2020,8 +2118,15 @@ def main():
         action="store_true",
         help="构建 HTML 后自动拆分并转换 PPTX"
     )
+    parser.add_argument(
+        "--refresh-images",
+        action="store_true",
+        help="忽略本地图片缓存，强制重新下载全部远程图片"
+    )
 
     args = parser.parse_args()
+    global FORCE_REFRESH_IMAGES
+    FORCE_REFRESH_IMAGES = args.refresh_images
 
     print("=" * 60)
     print("HTML 教学课件构建工具")
@@ -2029,6 +2134,7 @@ def main():
 
     print(f"Python 版本：{sys.version.split()[0]}")
     print(f"工作目录：{BASE_DIR}")
+    print(f"图片缓存模式：{'强制重新下载' if FORCE_REFRESH_IMAGES else '优先复用本地缓存'}")
 
     try:
 
